@@ -1,0 +1,50 @@
+
+services:
+  # --- SERVIDOR WEB (Tu Aplicación) ---
+  web:
+    build: .
+    container_name: labyer_web
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html  # <--- EL PUNTO IMPORTANTE: El punto significa "aquí mismo"
+    depends_on:
+      - db
+    networks:
+      - labyer-net
+
+  # --- BASE DE DATOS (MySQL) ---
+  db:
+    image: mysql:8.0
+    container_name: labyer_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: labyer_db # OJO: Puedes cambiar esto por el nombre real de tu DB
+      MYSQL_USER: usuario
+      MYSQL_PASSWORD: password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - labyer-net
+
+  # --- PHPMYADMIN (Para ver la DB) ---
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: labyer_pma
+    restart: always
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    networks:
+      - labyer-net
+
+volumes:
+  db_data:
+
+networks:
+  labyer-net:
